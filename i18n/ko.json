@@ -316,6 +316,8 @@
     "langAuto": "자동 (기기 언어)",
     "langHint": "앱 언어만 바뀝니다. 긴급 전화번호는 현재 있는 국가를 따릅니다.",
     "passDays": "{n}일",
+    "dayPickLabel": "Days to buy",
+    "dayPickBuy": "Get {n} days for {p}",
     "passUntil": "실시간 추적 {date}까지 이용 가능",
     "howAllOneGps": "{ch}(으)로 SOS 연락처에 GPS 위치가 담긴 알림을 보냅니다.",
     "howAllManyGps": "{ch}(으)로 SOS 연락처 {n}명 모두에게 GPS 위치가 담긴 알림을 보냅니다.",

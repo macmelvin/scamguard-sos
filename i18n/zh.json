@@ -316,6 +316,8 @@
     "langAuto": "自动（设备语言）",
     "langHint": "只更改应用语言。紧急号码依据您所在的国家。",
     "passDays": "{n} 天",
+    "dayPickLabel": "Days to buy",
+    "dayPickBuy": "Get {n} days for {p}",
     "passUntil": "实时追踪有效至 {date}",
     "howAllOneGps": "通过 {ch} 向您的 SOS 联系人发送求救，附 GPS 位置。",
     "howAllManyGps": "通过 {ch} 向全部 {n} 位 SOS 联系人发送求救，附 GPS 位置。",
