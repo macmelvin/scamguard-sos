@@ -456,7 +456,7 @@ async function usageEvent(req: Request) {
 // ---------- Live tracking passes ----------
 // Business rule (owner-confirmed, 12 Oct 2026):
 //  - ScamGuard is free worldwide. Every SOS goes out with the phone's GPS location (a one-off map pin).
-//  - Live tracking (the live map) needs a pass of 1 to 365 days, paid at one day's price, bought on the website
+//  - Live tracking (the live map) needs a pass of 3, 5 or 7 days, paid at one day's price, bought on the website
 //    through Stripe Checkout. No free live map, no Singapore exception. Roll-over (15 Oct 2026): a day is
 //    used only on a Singapore calendar day when a live map runs; unused days stay for later trips (12 months),
 //    and a restore code moves them to a new phone.
@@ -476,12 +476,15 @@ const TRIAL_POLICY = "v3-gps-free-livetrack-pass";
 const STRIPE_KEY = Bun.env.STRIPE_SECRET_KEY || "";
 const STRIPE_WEBHOOK_SECRET = Bun.env.STRIPE_WEBHOOK_SECRET || "";
 // Pay per day: one Stripe one-time Price for ONE day (STRIPE_DAY_PRICE, e.g. a $1.00 Price in SGD). The buyer picks
-// 1 to 365 days; Checkout quantity = days, so the total is days x the Stripe price. Amount and currency are read
+// 3, 5 or 7 days; Checkout quantity = days, so the total is days x the Stripe price. Amount and currency are read
 // from Stripe, never typed twice.
 const DAY_PRICE = Bun.env.STRIPE_DAY_PRICE || "";
 const DAY_ON = /^price_\w+$/.test(DAY_PRICE);
-const PASS_MIN_DAYS = 1, PASS_MAX_DAYS = 365; // one purchase buys at most a year of live map
-const isPassDays = (d: any) => Number.isInteger(d) && d >= PASS_MIN_DAYS && d <= PASS_MAX_DAYS;
+const PASS_SALE_DAYS = [3, 5, 7]; // lengths sold now: checkout accepts only these
+const PASS_PAID_DAYS = [3, 5, 7, 14, 30]; // lengths the webhook still credits, so older checkouts still count
+const PASS_MIN_DAYS = 3, PASS_MAX_DAYS = 7, PASS_STEP = 2;
+const isSaleDays = (d: any) => PASS_SALE_DAYS.includes(d);
+const isPaidDays = (d: any) => PASS_PAID_DAYS.includes(d);
 // The price test (cohort B) is switched off: every install sees the same price. Its counters stay in the database.
 // Yearly plan: one recurring Stripe price (STRIPE_YEARLY_PRICE). When it is set, it is the only thing offered
 // (one-time passes and the price test are switched off); days already held, partner gifts and share rewards still work.
@@ -525,9 +528,9 @@ async function priceInfo(id: string) {
 async function passOffers() {
   if (!(PAYWALL_ENABLED || PAYWALL_OWNER_TEST) || !stripeConfigured()) return [];
   if (YEARLY_ON) { const p = await priceInfo(YEARLY_PRICE); return p ? [{ plan: "yearly", days: 365, amount: p.amount, currency: p.currency, interval: "year" }] : []; }
-  // Pay per day: the app lets the buyer pick 1 to PASS_MAX_DAYS days at this price per day.
+  // Pay per day: the app lets the buyer pick 3, 5 or 7 days at this price per day.
   const p = DAY_ON ? await priceInfo(DAY_PRICE) : null;
-  return p ? [{ perDay: true, days: 1, maxDays: PASS_MAX_DAYS, amount: p.amount, currency: p.currency }] : [];
+  return p ? [{ perDay: true, days: PASS_MIN_DAYS, minDays: PASS_MIN_DAYS, maxDays: PASS_MAX_DAYS, step: PASS_STEP, amount: p.amount, currency: p.currency }] : [];
 }
 async function countServer(event: string, country: string) {
   try {
@@ -784,7 +787,7 @@ async function installApi(req: Request, path: string) {
     }
     // The price is fixed into the Checkout Session here, so a buyer keeps the price they were shown.
     const cohort = cohortOf(row);
-    if (!DAY_ON || !isPassDays(days)) return json({ error: "Choose 1 to 365 days", code: "bad_pass" }, 400);
+    if (!DAY_ON || !isSaleDays(days)) return json({ error: "Choose 3, 5 or 7 days", code: "bad_pass" }, 400);
     if (row.platform === "play") return json({ error: "Not available in the Play app", code: "play_app" }, 409);
     if (!allow("checkout", clientIp(req), 10, 3600e3)) return json({ error: "Too many requests" }, 429);
     const origin = PUBLIC_URL || new URL(req.url).origin;
@@ -904,7 +907,7 @@ async function stripeWebhook(req: Request) {
     if (paidNow && o.mode === "payment") {
       const installId = String(o.client_reference_id || o.metadata?.install_id || "");
       const days = Number(o.metadata?.days);
-      if (!/^[0-9a-f-]{36}$/.test(installId) || !isPassDays(days)) { console.error("stripe: bad pass metadata", o.id); return; }
+      if (!/^[0-9a-f-]{36}$/.test(installId) || !isPaidDays(days)) { console.error("stripe: bad pass metadata", o.id); return; }
       // The days go onto the balance (used only on days a live map runs); a running live map is extended.
       const r = await tx`UPDATE app_installs SET stripe_customer_id = COALESCE(${o.customer || null}, stripe_customer_id),
           sub_status = 'pass', sub_updated_at = now(), paid_count = paid_count + 1
