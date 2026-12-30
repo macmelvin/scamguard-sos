@@ -247,7 +247,7 @@
     "msgLocation": "📍 내 위치: {url}",
     "msgAccuracy": "정확도 ±{m}m · {time}",
     "msgOld": " ({n}분 전 위치)",
-    "msgNoLocation": "📍 위치를 알 수 없어요 (GPS 꺼짐 또는 차단). 전화해 주세요.",
+    "msgNoLocation": "📍 Location unavailable. Please call me.",
     "msgSafe": "✅ 이제 안전해요{who}. 고마워요. 앞서 보낸 알림은 무시해도 돼요.",
     "msgLastLocation": "마지막 위치: {url}",
     "msgLive": "🔴 실시간 지도 (제 휴대전화가 켜져 있는 동안 업데이트돼요): {url}",

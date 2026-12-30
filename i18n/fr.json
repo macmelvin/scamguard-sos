@@ -247,7 +247,7 @@
     "msgLocation": "📍 Ma position : {url}",
     "msgAccuracy": "Précision ±{m} m · {time}",
     "msgOld": " (il y a {n} min)",
-    "msgNoLocation": "📍 Position indisponible (GPS désactivé ou bloqué). Appelle-moi.",
+    "msgNoLocation": "📍 Location unavailable. Please call me.",
     "msgSafe": "✅ Je suis en sécurité maintenant{who}. Merci. Tu peux ignorer mon alerte précédente.",
     "msgLastLocation": "Dernière position : {url}",
     "msgLive": "🔴 Carte en direct (se met à jour tant que mon téléphone est allumé) : {url}",

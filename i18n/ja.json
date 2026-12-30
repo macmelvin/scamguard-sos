@@ -247,7 +247,7 @@
     "msgLocation": "📍 現在地：{url}",
     "msgAccuracy": "精度 ±{m} m · {time}",
     "msgOld": "（{n}分前）",
-    "msgNoLocation": "📍 位置情報を取得できません（GPSがオフかブロックされています）。電話してください。",
+    "msgNoLocation": "📍 Location unavailable. Please call me.",
     "msgSafe": "✅ もう無事です{who}。ありがとう。先ほどのSOSは気にしないでください。",
     "msgLastLocation": "最後の位置：{url}",
     "msgLive": "🔴 ライブマップ（スマホの電源が入っている間は更新されます）：{url}",
