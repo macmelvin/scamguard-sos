@@ -311,9 +311,12 @@ details.card .apps{margin-top:12px}
 .pulse{font-weight:700;color:var(--safe);transform-origin:center;animation:sgPulse 1.6s ease-in-out infinite;padding:2px 0}
 .teaser .pulse{color:#7EE2B0!important}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
-/* "Live map is OFF" message: a slow opacity pulse so it catches the eye. Off for reduced motion. */
-.liveOffPulse{display:inline-block;animation:sgOffPulse 1.8s ease-in-out infinite}
-@keyframes sgOffPulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* "Live map is OFF" warning: red bold text on a red-tinted box with a slow glow pulse. Pulse off for reduced motion.
+   Red is --sos (#D7302A light). Dark mode uses a lighter red so the text keeps 4.5:1 contrast on the dark surface. */
+.liveOffPulse{display:inline-block;margin:2px 0;padding:6px 10px;border-radius:10px;border:2px solid var(--sos);background:color-mix(in srgb,var(--sos) 12%,var(--surface));color:var(--sos);font-weight:800;font-size:16px;line-height:1.3;animation:sgOffPulse 1.8s ease-in-out infinite}
+@keyframes sgOffPulse{0%,100%{box-shadow:0 0 0 0 var(--sos-glow)}50%{box-shadow:0 0 0 7px transparent}}
+:root[data-theme="dark"] .liveOffPulse{color:#FF6B62;border-color:#FF6B62;background:color-mix(in srgb,#FF6B62 16%,var(--surface))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .liveOffPulse{color:#FF6B62;border-color:#FF6B62;background:color-mix(in srgb,#FF6B62 16%,var(--surface))}}
 @media (prefers-reduced-motion:reduce){.liveOffPulse{animation:none}}
 </style>
 </head>
