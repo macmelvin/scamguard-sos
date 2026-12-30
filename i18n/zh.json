@@ -247,7 +247,7 @@
     "msgLocation": "📍 我的位置：{url}",
     "msgAccuracy": "精确度 ±{m} 米 · {time}",
     "msgOld": "（{n} 分钟前）",
-    "msgNoLocation": "📍 无法获取位置（GPS 已关闭或被禁止）。请打电话给我。",
+    "msgNoLocation": "📍 Location unavailable. Please call me.",
     "msgSafe": "✅ 我现在安全了{who}。谢谢你们，之前的求救信息可以不用理会了。",
     "msgLastLocation": "最后位置：{url}",
     "msgLive": "🔴 实时地图（我手机开着时会持续更新）：{url}",

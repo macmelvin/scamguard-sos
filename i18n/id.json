@@ -247,7 +247,7 @@
     "msgLocation": "📍 Lokasi saya: {url}",
     "msgAccuracy": "Akurasi ±{m} m · {time}",
     "msgOld": " ({n} menit lalu)",
-    "msgNoLocation": "📍 Lokasi tidak tersedia (GPS mati atau diblokir). Tolong telepon saya.",
+    "msgNoLocation": "📍 Location unavailable. Please call me.",
     "msgSafe": "✅ Saya sudah aman{who}. Terima kasih. Abaikan saja peringatan saya sebelumnya.",
     "msgLastLocation": "Lokasi terakhir: {url}",
     "msgLive": "🔴 Peta langsung (diperbarui selama ponsel saya menyala): {url}",

@@ -247,7 +247,7 @@
     "msgLocation": "📍 ตำแหน่งของฉัน: {url}",
     "msgAccuracy": "ความแม่นยำ ±{m} ม. · {time}",
     "msgOld": " ({n} นาทีที่แล้ว)",
-    "msgNoLocation": "📍 ไม่มีข้อมูลตำแหน่ง (GPS ปิดหรือถูกบล็อก) โทรหาฉันด้วย",
+    "msgNoLocation": "📍 Location unavailable. Please call me.",
     "msgSafe": "✅ ตอนนี้ฉันปลอดภัยแล้ว{who} ขอบคุณมาก ไม่ต้องกังวลกับข้อความแจ้งเตือนก่อนหน้านี้แล้ว",
     "msgLastLocation": "ตำแหน่งล่าสุด: {url}",
     "msgLive": "🔴 แผนที่สด (อัปเดตขณะที่โทรศัพท์ฉันเปิดอยู่): {url}",

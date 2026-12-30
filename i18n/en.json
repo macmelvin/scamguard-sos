@@ -247,7 +247,7 @@
     "msgLocation": "📍 My location: {url}",
     "msgAccuracy": "Accuracy ±{m} m · {time}",
     "msgOld": " ({n} min old)",
-    "msgNoLocation": "📍 Location unavailable (GPS off or blocked). Please call me.",
+    "msgNoLocation": "📍 Location unavailable. Please call me.",
     "msgSafe": "✅ I'm safe now{who}. Thank you. You can ignore my earlier alert.",
     "msgLastLocation": "Last location: {url}",
     "msgLive": "🔴 Live map (updates while my phone is on): {url}",

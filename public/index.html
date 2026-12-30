@@ -823,7 +823,7 @@ function primary(){ return state.contacts.find(c=>c.primary) || state.contacts[0
 // With the paywall off (or before the install record loads) everyone gets the map link, as before.
 function locPaid(){ return !!(ENT && ENT.paid && (ENT.sub || ENT.today || ENT.daysReady)); }
 function sendsLocation(){ return !ENT || !ENT.paywall || locPaid(); }
-function freeNoLoc(){ return LANG==="en" ? "📍 Location unavailable. Please call me." : t("msgNoLocation"); }
+function freeNoLoc(){ return t("msgNoLocation"); }
 function buildMessage(kind){
   const who = state.myName ? ` (${state.myName})` : "";
   const f = state.fix;
@@ -837,7 +837,7 @@ function buildMessage(kind){
   } else {
     loc = t("msgNoLocation");
   }
-  if (kind==="safe") return `${t("msgSafe",{who})}\n${f?t("msgLastLocation",{url:`https://maps.google.com/?q=${f.lat.toFixed(6)},${f.lng.toFixed(6)}`}):""}`.trim();
+  if (kind==="safe") return `${t("msgSafe",{who})}\n${f && sendsLocation() ? t("msgLastLocation",{url:`https://maps.google.com/?q=${f.lat.toFixed(6)},${f.lng.toFixed(6)}`}) : ""}`.trim();
   const live = trackActive() ? "\n"+t("msgLive",{url:state.track.url}) : "";
   if (kind==="update") return `${t("msgUpdate",{who})}\n${loc}${live}`;
   const c = country(), abroad = c.code!=="SG";
