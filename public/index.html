@@ -317,6 +317,7 @@ details.card .apps{margin-top:12px}
 @keyframes sgOffPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--sos) 60%,transparent)}50%{transform:scale(1.1);box-shadow:0 0 0 14px transparent}}
 :root[data-theme="dark"] .liveOffPulse{color:#FF6B62;border-color:#FF6B62;background:color-mix(in srgb,#FF6B62 16%,var(--surface))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .liveOffPulse{color:#FF6B62;border-color:#FF6B62;background:color-mix(in srgb,#FF6B62 16%,var(--surface))}}
+.liveOffPulse.welBodyBox{display:block;margin:0;font-size:15px}
 @media (prefers-reduced-motion:reduce){.liveOffPulse{animation:none}}
 </style>
 </head>
@@ -338,7 +339,7 @@ details.card .apps{margin-top:12px}
       <button class="btn small" type="button" id="demoExit">Exit demo</button>
     </div>
     <div class="live" id="welcomeBox" hidden>
-      <div><div style="font-weight:700"><span class="live-dot"></span><span data-i18n="welTitle">Add live tracking for your trip</span></div><div class="hint" data-i18n="welBody">With a live-tracking pass, your SOS contacts can follow you live on a map that keeps updating which is especially critical if you are in danger.</div></div>
+      <div><div style="font-weight:700"><span class="live-dot"></span><span data-i18n="welTitle">Add live tracking for your trip</span></div><div class="hint liveOffPulse welBodyBox" data-i18n="welBody">With a live-tracking pass, your SOS contacts can follow you live on a map that keeps updating which is especially critical if you are in danger.</div></div>
       <div class="row passes" id="welPasses"></div>
       <div class="hint pulse" data-i18n="passStart">Only pay for the days you use: a day is used only when your live map runs.</div>
       <div class="hint" id="welRefRow" hidden><button type="button" class="linkbtn refAltBtn"></button></div>
