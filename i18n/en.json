@@ -328,7 +328,7 @@
     "chLabel": "Send alerts by",
     "chAlt": "{ch} instead",
     "passSponsored": "Live tracking included by {name}.",
-    "liveLineOff": "Live map is now OFF. Your SOS contacts only get your location ONCE.",
+    "liveLineOff": "Live map is OFF. Your SOS contacts get your location ONCE and can't see you move. Turn on the live map so they can follow you in real time.",
     "liveLineGet": "Get LIVE map for continuous monitoring",
     "liveLineReady": "Live map: {n} days left",
     "refOffer": "Share ScamGuard with {n} friends and get {d} days of live map free.",

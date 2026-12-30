@@ -328,7 +328,7 @@
     "chLabel": "Envoyer les alertes par",
     "chAlt": "Par {ch}",
     "passSponsored": "Suivi en direct offert par {name}.",
-    "liveLineOff": "La carte en direct est DÉSACTIVÉE. Vos contacts SOS ne reçoivent votre position qu'UNE SEULE fois.",
+    "liveLineOff": "Carte en direct DÉSACTIVÉE. Vos contacts SOS ne reçoivent votre position qu'UNE SEULE FOIS et ne voient pas vos déplacements. Activez la carte en direct pour qu'ils puissent vous suivre en temps réel.",
     "liveLineGet": "Activer la CARTE EN DIRECT pour un suivi continu",
     "liveLineReady": "Carte en direct : {n} jours restants",
     "refOffer": "Partagez ScamGuard avec {n} amis et obtenez {d} jours de carte en direct gratuits.",
