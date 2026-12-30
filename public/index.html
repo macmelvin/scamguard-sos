@@ -311,6 +311,10 @@ details.card .apps{margin-top:12px}
 .pulse{font-weight:700;color:var(--safe);transform-origin:center;animation:sgPulse 1.6s ease-in-out infinite;padding:2px 0}
 .teaser .pulse{color:#7EE2B0!important}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+/* "Live map is OFF" message: a slow opacity pulse so it catches the eye. Off for reduced motion. */
+.liveOffPulse{display:inline-block;animation:sgOffPulse 1.8s ease-in-out infinite}
+@keyframes sgOffPulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.liveOffPulse{animation:none}}
 /* "FREE" banner under the header: the first thing people see. Always true: SOS, scam checks and numbers never need payment. */
 .freebar{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--safe);color:#fff}
 .freebar .fb-tag{flex:none;font-family:var(--display);font-weight:800;font-size:26px;line-height:1;letter-spacing:.02em;padding:6px 10px;border-radius:10px;background:#fff;color:var(--safe)}
@@ -1819,6 +1823,7 @@ function renderLiveLine(){
   const show = paid || ENT_CAN_BUY();
   el.hidden = !show; if (!show) return;
   $("#liveLineTx").textContent = !paid ? t("liveLineOff") : ENT.sub ? t("liveLinePlan") : ENT.today ? t("liveLineToday",{n: ENT.daysReady||0}) : t("liveLineReady",{n: ENT.daysReady});
+$("#liveLineTx").classList.toggle("liveOffPulse", !paid);
   $("#liveLineGet").hidden = !ENT_CAN_BUY() || paid;
 }
 function renderSub(){
