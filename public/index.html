@@ -1814,7 +1814,7 @@ function renderLiveLine(){
   const show = paid || ENT_CAN_BUY();
   el.hidden = !show; if (!show) return;
   $("#liveLineTx").textContent = !paid ? t("liveLineOff") : ENT.sub ? t("liveLinePlan") : ENT.today ? t("liveLineToday",{n: ENT.daysReady||0}) : t("liveLineReady",{n: ENT.daysReady});
-$("#liveLineTx").classList.remove("liveOffPulse"); // no alarm styling: SOS alerts still work without the live map
+$("#liveLineTx").classList.toggle("liveOffPulse", !paid);
   $("#liveLineGet").hidden = !ENT_CAN_BUY() || paid;
 }
 function renderSub(){
