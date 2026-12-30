@@ -30,19 +30,11 @@ Messages to the insurer's WhatsApp always stay in English.
 - Each insurer or agency gets its own link, e.g. `scamguardsos.com/fwd`. Opening it loads the partner's name and contact options; a home-screen app added from that link keeps them. Plain scamguardsos.com is always the public version.
 - Plain `scamguardsos.com` (and the Google Play app) is the public version: no insurer options. Medical, accident and evacuation alert the user's SOS contacts instead.
 - Manage partners and see usage at `/admin`. Set the password in the Railway variable `ADMIN_PASSWORD` (long and unique). Without it, admin stays locked.
-- Live tracking (off by default). SOS always sends the GPS location for free; the live map needs the yearly plan
-  (currently the only offer), bought on the website (never in the Play app). Older one-time passes of 3/5/7/14 days are no
-  longer sold, but the code still supports them if `STRIPE_YEARLY_PRICE` is removed. Roll-over for pass days: a day is used only on a Singapore day when a live map runs; unused days stay (12 months) and a restore code moves them to a new phone. Railway variables:
-  `PAYWALL_ENABLED=true`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-  `STRIPE_PASS_PRICES=3:price_…,5:price_…,7:price_…,14:price_…,30:price_…` (one-time Prices; amounts are read from Stripe),
-  or `STRIPE_YEARLY_PRICE=price_…` (a recurring yearly Price: when set it is the only offer; unlimited live map while subscribed,
-  7-day grace on a failed renewal; webhook also needs `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`,
-  `customer.subscription.deleted`; the restricted key needs Checkout Sessions write, Prices read, Subscriptions read,
-  Customer portal write),
-  optional `STRIPE_TAX=true`. To try real payments first, set `PAYWALL_OWNER_TEST=true` (instead of `PAYWALL_ENABLED`):
-  the paywall then applies only to phones opened in owner mode (`?notrack=1`). Active partner links are never
-  paywalled: live tracking stays free there. Stripe webhook: `https://scamguardsos.com/api/stripe/webhook` with events
-  `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+- Live tracking (off by default). SOS always sends the GPS location for free. The live map is paid per day: the buyer picks 3, 5 or 7 days, each day costs the Stripe Price in `STRIPE_DAY_PRICE` (e.g. $1.00 per day in SGD), bought on the website, never in the Play app. Days roll over: a day is used only on a Singapore day when a live map runs; unused days stay 12 months, and a restore code moves them to a new phone. Railway variables:
+  `PAYWALL_ENABLED=true`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_DAY_PRICE=price_…` (a one-time Price for ONE day; Checkout quantity = days),
+  optional `STRIPE_TAX=true`. The yearly plan is still supported: when `STRIPE_YEARLY_PRICE=price_…` is set it becomes the only offer and day passes are switched off, so remove it to sell day passes.
+  To try real payments first, set `PAYWALL_OWNER_TEST=true` (instead of `PAYWALL_ENABLED`): the paywall then applies only to phones opened in owner mode (`?notrack=1`). Active partner links are never paywalled: live tracking stays free there.
+  Stripe webhook: `https://scamguardsos.com/api/stripe/webhook` with events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. The restricted key needs Checkout Sessions write, Prices read, Subscriptions read, Customer portal write.
 - Free access codes: admin › "Free access codes" makes a one-time code (e.g. a year for an influencer), redeemed in the app under "Have a restore code from another phone?". Short links for posts and videos (now: `/nz`) redirect to the public app with UTM tags for Umami; add them in `SHORT_LINKS` in server.ts (the name is then reserved for partners).
 - A partner can have a WhatsApp number, an assistance phone line, both, or neither (tracking-only link).
 - Usage counts are anonymous daily totals per link (`usage_daily` table): opens, new users, installs, SOS sent, partner chats, scam checks.

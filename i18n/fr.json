@@ -316,6 +316,8 @@
     "langAuto": "Automatique (langue de l'appareil)",
     "langHint": "Change uniquement la langue de l'app. Les numéros d'urgence suivent le pays où vous êtes.",
     "passDays": "{n} jours",
+    "dayPickLabel": "Days to buy",
+    "dayPickBuy": "Get {n} days for {p}",
     "passUntil": "Suivi en direct actif jusqu'au {date}",
     "howAllOneGps": "Votre alerte à votre contact SOS par {ch}, avec votre position GPS.",
     "howAllManyGps": "Votre alerte aux {n} contacts SOS par {ch}, avec votre position GPS.",

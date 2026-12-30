@@ -316,6 +316,8 @@
     "langAuto": "Automatik (bahasa peranti)",
     "langHint": "Hanya menukar bahasa aplikasi. Nombor kecemasan mengikut negara tempat anda berada.",
     "passDays": "{n} hari",
+    "dayPickLabel": "Days to buy",
+    "dayPickBuy": "Get {n} days for {p}",
     "passUntil": "Penjejakan langsung aktif hingga {date}",
     "howAllOneGps": "Amaran anda kepada kenalan SOS melalui {ch}, dengan lokasi GPS anda.",
     "howAllManyGps": "Amaran anda kepada semua {n} kenalan SOS melalui {ch}, dengan lokasi GPS anda.",

@@ -316,6 +316,8 @@
     "langAuto": "Otomatis (bahasa perangkat)",
     "langHint": "Hanya mengubah bahasa aplikasi. Nomor darurat mengikuti negara tempat Anda berada.",
     "passDays": "{n} hari",
+    "dayPickLabel": "Days to buy",
+    "dayPickBuy": "Get {n} days for {p}",
     "passUntil": "Pelacakan langsung aktif hingga {date}",
     "howAllOneGps": "Peringatan Anda ke kontak SOS lewat {ch}, dengan lokasi GPS Anda.",
     "howAllManyGps": "Peringatan Anda ke semua {n} kontak SOS lewat {ch}, dengan lokasi GPS Anda.",

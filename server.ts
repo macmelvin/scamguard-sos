@@ -456,7 +456,7 @@ async function usageEvent(req: Request) {
 // ---------- Live tracking passes ----------
 // Business rule (owner-confirmed, 12 Oct 2026):
 //  - ScamGuard is free worldwide. Every SOS goes out with the phone's GPS location (a one-off map pin).
-//  - Live tracking (the live map) needs a one-time pass of 3, 5, 7, 14 or 30 days, bought on the website
+//  - Live tracking (the live map) needs a pass of 3, 5 or 7 days, paid at one day's price, bought on the website
 //    through Stripe Checkout. No free live map, no Singapore exception. Roll-over (15 Oct 2026): a day is
 //    used only on a Singapore calendar day when a live map runs; unused days stay for later trips (12 months),
 //    and a restore code moves them to a new phone.
@@ -475,29 +475,24 @@ const paywallOn = (row: any, slug = "") => (PAYWALL_ENABLED || (PAYWALL_OWNER_TE
 const TRIAL_POLICY = "v3-gps-free-livetrack-pass";
 const STRIPE_KEY = Bun.env.STRIPE_SECRET_KEY || "";
 const STRIPE_WEBHOOK_SECRET = Bun.env.STRIPE_WEBHOOK_SECRET || "";
-// One Stripe one-time Price per pass, e.g. STRIPE_PASS_PRICES="3:price_aaa,5:price_bbb,7:price_ccc,14:price_ddd,30:price_eee".
-// Only the lengths listed here are offered. Amounts and currency are read from Stripe, never typed twice.
-const PASS_DAYS = [3, 5, 7, 14, 30];
-const PASS_PRICES: Record<number, string> = Object.fromEntries((Bun.env.STRIPE_PASS_PRICES || "").split(",")
-  .map(x => x.trim().split(":")).filter(([d, id]) => PASS_DAYS.includes(Number(d)) && /^price_\w+$/.test(id || ""))
-  .map(([d, id]) => [Number(d), id]));
-// ---- Price A/B test ----
-// Every install gets a stable cohort from a hash of its ID (same install, same cohort, always), stored on its record.
-//  A: the passes in STRIPE_PASS_PRICES (3, 5, 7 and 14 days).
-//  B: one 30-day pass at S$2.99. Fill in its Stripe price ID below (or set STRIPE_PASS_PRICE_B_30 in Railway).
-// While B has no price, cohort B is shown A's passes, so nobody sees a different price.
-const PRICE_B_30D = "" /* <- the S$2.99 30-day one-time price ID, e.g. "price_1Abc..." */ || Bun.env.STRIPE_PASS_PRICE_B_30 || "";
-const PRICES_A: Record<number, string> = PASS_PRICES;
-const PRICES_B: Record<number, string> = /^price_\w+$/.test(PRICE_B_30D) ? { 30: PRICE_B_30D } : {};
+// Pay per day: one Stripe one-time Price for ONE day (STRIPE_DAY_PRICE, e.g. a $1.00 Price in SGD). The buyer picks
+// 3, 5 or 7 days; Checkout quantity = days, so the total is days x the Stripe price. Amount and currency are read
+// from Stripe, never typed twice.
+const DAY_PRICE = Bun.env.STRIPE_DAY_PRICE || "";
+const DAY_ON = /^price_\w+$/.test(DAY_PRICE);
+const PASS_SALE_DAYS = [3, 5, 7]; // lengths sold now: checkout accepts only these
+const PASS_PAID_DAYS = [3, 5, 7, 14, 30]; // lengths the webhook still credits, so older checkouts still count
+const PASS_MIN_DAYS = 3, PASS_MAX_DAYS = 7, PASS_STEP = 2;
+const isSaleDays = (d: any) => PASS_SALE_DAYS.includes(d);
+const isPaidDays = (d: any) => PASS_PAID_DAYS.includes(d);
+// The price test (cohort B) is switched off: every install sees the same price. Its counters stay in the database.
 // Yearly plan: one recurring Stripe price (STRIPE_YEARLY_PRICE). When it is set, it is the only thing offered
 // (one-time passes and the price test are switched off); days already held, partner gifts and share rewards still work.
 const YEARLY_PRICE = Bun.env.STRIPE_YEARLY_PRICE || "";
 const YEARLY_ON = /^price_\w+$/.test(YEARLY_PRICE);
 const SUB_GRACE_DAYS = 7; // a renewal that fails keeps the live map for this long while Stripe retries
-const AB_ON = !YEARLY_ON && Object.keys(PRICES_B).length > 0;
 const cohortHash = (id: string) => (new Bun.CryptoHasher("sha256").update("scamguard-price-ab-v1:" + id).digest()[0] & 1) ? "B" : "A";
 const cohortOf = (row: any) => (row && (row.ab_cohort === "A" || row.ab_cohort === "B")) ? row.ab_cohort : row && row.id ? cohortHash(String(row.id)) : "A";
-const pricesFor = (cohort: string) => cohort === "B" && AB_ON ? PRICES_B : PRICES_A;
 async function countAb(event: string, cohort: string, n = 1) {
   try {
     await sql!`INSERT INTO ab_daily (day, cohort, event, n) VALUES ((now() AT TIME ZONE 'Asia/Singapore')::date, ${cohort}, ${event}, ${n})
@@ -515,7 +510,7 @@ const newRefCode = () => { const a = "abcdefghjkmnpqrstuvwxyz23456789", b = cryp
 const validRef = (r: any) => typeof r === "string" && /^[a-z2-9]{8}$/.test(r);
 // EU VAT: Stripe Tax on the Checkout Session. Off until the owner decides (needs Stripe Tax set up first).
 const STRIPE_TAX = Bun.env.STRIPE_TAX === "true";
-const stripeConfigured = () => !!STRIPE_KEY && (YEARLY_ON || Object.keys(PASS_PRICES).length > 0);
+const stripeConfigured = () => !!STRIPE_KEY && (YEARLY_ON || DAY_ON);
 const billingReady = (row: any) => paywallOn(row) && stripeConfigured();
 // Amounts are read from Stripe per price ID and cached for an hour.
 const priceCache = new Map<string, { at: number; amount: number; currency: string } | null>();
@@ -530,16 +525,12 @@ async function priceInfo(id: string) {
   } catch (e) { console.error("price", id, e); }
   return null;
 }
-async function passOffers(cohort = "A") {
+async function passOffers() {
   if (!(PAYWALL_ENABLED || PAYWALL_OWNER_TEST) || !stripeConfigured()) return [];
   if (YEARLY_ON) { const p = await priceInfo(YEARLY_PRICE); return p ? [{ plan: "yearly", days: 365, amount: p.amount, currency: p.currency, interval: "year" }] : []; }
-  const map = pricesFor(cohort), list: { days: number; amount: number; currency: string }[] = [];
-  for (const d of PASS_DAYS) {
-    if (!map[d]) continue;
-    const p = await priceInfo(map[d]);
-    if (p) list.push({ days: d, amount: p.amount, currency: p.currency });
-  }
-  return list;
+  // Pay per day: the app lets the buyer pick 3, 5 or 7 days at this price per day.
+  const p = DAY_ON ? await priceInfo(DAY_PRICE) : null;
+  return p ? [{ perDay: true, days: PASS_MIN_DAYS, minDays: PASS_MIN_DAYS, maxDays: PASS_MAX_DAYS, step: PASS_STEP, amount: p.amount, currency: p.currency }] : [];
 }
 async function countServer(event: string, country: string) {
   try {
@@ -637,7 +628,7 @@ async function entitlement(row: any, slug = "") {
   const pw = paywallOn(row, slug), sp = pw ? sponsorOf(slug) : null, unlimited = !!(sp && sp.sponsorDays === -1);
   const paid = hasPass(row) || unlimited;
   return {
-    paywall: pw, billing: pw && stripeConfigured() && row.platform !== "play" && !sp, passes: !pw || row.platform === "play" || sp ? [] : await passOffers(cohortOf(row)), cohort: cohortOf(row), ref: pw && !sp && row.platform !== "play" ? await refStatus(row) : null,
+    paywall: pw, billing: pw && stripeConfigured() && row.platform !== "play" && !sp, passes: !pw || row.platform === "play" || sp ? [] : await passOffers(), cohort: cohortOf(row), ref: pw && !sp && row.platform !== "play" ? await refStatus(row) : null,
     live: { allowed: !pw || paid, reason: unlimited ? "partner" : paid ? "pass" : "gps_only" },
     sponsor: sp ? { name: sp.name, days: sp.sponsorDays } : null,
     paid, paidUntil: paidActive(row) ? row.paid_until : null, daysReady: daysLeft(row), today: paidActive(row),
@@ -658,7 +649,7 @@ async function installApi(req: Request, path: string) {
     // The demo link (?demo=pass) shows this install's cohort prices, so demos match what real users see.
     await initDb(); const row = await currentInstall(req);
     const cohort = cohortOf(row);
-    return Response.json({ cohort, passes: stripeConfigured() ? await passOffers(cohort) : [] }, { headers: instHeaders() });
+    return Response.json({ cohort, passes: stripeConfigured() ? await passOffers() : [] }, { headers: instHeaders() });
   }
   if (req.method !== "POST" || req.headers.get("x-sg") !== "1") return json({ error: "Bad request" }, 400);
   await initDb();
@@ -795,13 +786,13 @@ async function installApi(req: Request, path: string) {
       return json({ url: cs.url });
     }
     // The price is fixed into the Checkout Session here, so a buyer keeps the price they were shown.
-    const cohort = cohortOf(row), priceId = pricesFor(cohort)[days];
-    if (!priceId) return json({ error: "Unknown pass", code: "bad_pass" }, 400);
+    const cohort = cohortOf(row);
+    if (!DAY_ON || !isSaleDays(days)) return json({ error: "Choose 3, 5 or 7 days", code: "bad_pass" }, 400);
     if (row.platform === "play") return json({ error: "Not available in the Play app", code: "play_app" }, 409);
     if (!allow("checkout", clientIp(req), 10, 3600e3)) return json({ error: "Too many requests" }, 429);
     const origin = PUBLIC_URL || new URL(req.url).origin;
     const f: Record<string, string> = {
-      mode: "payment", "line_items[0][price]": priceId, "line_items[0][quantity]": "1", "metadata[cohort]": cohort,
+      mode: "payment", "line_items[0][price]": DAY_PRICE, "line_items[0][quantity]": String(days), "metadata[cohort]": cohort,
       // The Stripe account is shared with the owner's other apps: tag ScamGuard payments, and show
       // "SCAMGUARD" on the card statement after the account's own descriptor.
       client_reference_id: row.id, "metadata[app]": "scamguard", "metadata[install_id]": row.id, "metadata[days]": String(days),
@@ -916,7 +907,7 @@ async function stripeWebhook(req: Request) {
     if (paidNow && o.mode === "payment") {
       const installId = String(o.client_reference_id || o.metadata?.install_id || "");
       const days = Number(o.metadata?.days);
-      if (!/^[0-9a-f-]{36}$/.test(installId) || !PASS_DAYS.includes(days)) { console.error("stripe: bad pass metadata", o.id); return; }
+      if (!/^[0-9a-f-]{36}$/.test(installId) || !isPaidDays(days)) { console.error("stripe: bad pass metadata", o.id); return; }
       // The days go onto the balance (used only on days a live map runs); a running live map is extended.
       const r = await tx`UPDATE app_installs SET stripe_customer_id = COALESCE(${o.customer || null}, stripe_customer_id),
           sub_status = 'pass', sub_updated_at = now(), paid_count = paid_count + 1
@@ -1010,11 +1001,11 @@ async function adminApi(req: Request, url: URL) {
     const abInst = await sql!`SELECT COALESCE(ab_cohort, '') AS cohort, COUNT(*)::int AS installs, COUNT(*) FILTER (WHERE paid_count > 0)::int AS buyers
       FROM app_installs WHERE NOT owner AND platform <> 'play' AND first_slug = '' AND created_at >= ${from} GROUP BY 1`;
     const abEv = await sql!`SELECT cohort, event, SUM(n)::bigint AS n FROM ab_daily GROUP BY cohort, event`;
-    const ab = { on: AB_ON, cohorts: {} as any };
-    for (const c of ["A", "B"]) ab.cohorts[c] = { passes: AB_ON || c === "A" ? await passOffers(c) : [], installs: 0, buyers: 0, events: {} as any };
+    const ab = { on: false, cohorts: {} as any };
+    for (const c of ["A", "B"]) ab.cohorts[c] = { passes: c === "A" ? await passOffers() : [], installs: 0, buyers: 0, events: {} as any };
     for (const r of abInst) if (ab.cohorts[r.cohort]) { ab.cohorts[r.cohort].installs = r.installs; ab.cohorts[r.cohort].buyers = r.buyers; }
     for (const r of abEv) if (ab.cohorts[r.cohort]) ab.cohorts[r.cohort].events[r.event] = Number(r.n);
-    return ajson({ totals: t[0], byCountry, events: ev, eventNames: MONEY_EVENTS, enforced: PAYWALL_ENABLED, ownerTest: PAYWALL_OWNER_TEST, yearly: YEARLY_ON, billing: stripeConfigured(), stripeTax: STRIPE_TAX, passes: await passOffers("A"), passDays: Object.keys(PASS_PRICES).map(Number), policy: TRIAL_POLICY, ab, statsFrom: fromRow ? fromRow.at : null });
+    return ajson({ totals: t[0], byCountry, events: ev, eventNames: MONEY_EVENTS, enforced: PAYWALL_ENABLED, ownerTest: PAYWALL_OWNER_TEST, yearly: YEARLY_ON, billing: stripeConfigured(), stripeTax: STRIPE_TAX, passes: await passOffers(), policy: TRIAL_POLICY, ab, statsFrom: fromRow ? fromRow.at : null });
   }
   if (path === "/api/admin/data" && req.method === "GET") {
     const from = url.searchParams.get("from") || "", to = url.searchParams.get("to") || "";

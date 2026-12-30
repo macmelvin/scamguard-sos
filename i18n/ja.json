@@ -316,6 +316,8 @@
     "langAuto": "自動（端末の言語）",
     "langHint": "アプリの表示言語だけが変わります。緊急番号は現在いる国に合わせて表示されます。",
     "passDays": "{n}日間",
+    "dayPickLabel": "Days to buy",
+    "dayPickBuy": "Get {n} days for {p}",
     "passUntil": "ライブ追跡は{date}まで有効",
     "howAllOneGps": "{ch}で、SOS連絡先にGPS位置付きの通報を送ります。",
     "howAllManyGps": "{ch}で、SOS連絡先{n}人全員にGPS位置付きの通報を送ります。",

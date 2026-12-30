@@ -220,9 +220,9 @@ async function loadTrials(){
     const cols = ["welcome_prompt_shown","liveline_tapped","livetrack_locked","livetrack_lock_shown","upgrade_tapped","checkout_started","paid","pass_3","pass_5","pass_7","pass_14","pass_30"];
     $("#trialRows").innerHTML = countries.map(c=>{ const r=inst[c]||{installs:0,active_30d:0}, e=ev[c]||{};
       return `<tr><td>${esc(c ? ((CN && CN.of(c)) || c) + " (" + c + ")" : "Unknown")}</td><td class="num">${r.installs}</td><td class="num">${r.active_30d}</td>${cols.map(k=>`<td class="num">${e[k]||0}</td>`).join("")}</tr>`; }).join("") || `<tr><td colspan="14" class="muted">No installs recorded yet</td></tr>`;
-    const prices = (d.passes||[]).map(p=>p.plan==="yearly" ? `yearly ${(p.amount/100).toFixed(2)} ${p.currency}/year` : `${p.days}d ${(p.amount/100).toFixed(2)} ${p.currency}`).join(", ");
+    const prices = (d.passes||[]).map(p=>p.plan==="yearly" ? `yearly ${(p.amount/100).toFixed(2)} ${p.currency}/year` : (p.perDay ? `${(p.amount/100).toFixed(2)} ${p.currency} per day (3, 5 or 7 days)` : `${p.days}d ${(p.amount/100).toFixed(2)} ${p.currency}`)).join(", ");
     const since = d.statsFrom ? ` · Install counts since reset on ${new Date(d.statsFrom).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}` : "";
-    $("#trialConf").textContent = `Paywall: ${d.enforced ? "on" : d.ownerTest ? "owner phone only (test)" : "off"} · Stripe: ${d.billing ? "ready" : "not set up"} · On sale: ${prices || (d.passDays||[]).map(x=>x+"d").join(", ") || "none"} · Stripe Tax (EU VAT): ${d.stripeTax ? "on" : "off"}${since}`;
+    $("#trialConf").textContent = `Paywall: ${d.enforced ? "on" : d.ownerTest ? "owner phone only (test)" : "off"} · Stripe: ${d.billing ? "ready" : "not set up"} · On sale: ${prices || ((d.passes||[]).some(p=>p.perDay) ? "per day, 3, 5 or 7 days" : "none")} · Stripe Tax (EU VAT): ${d.stripeTax ? "on" : "off"}${since}`;
   }catch(e){}
 }
 const fmtGift = c => c.slice(0,5) + " " + c.slice(5);

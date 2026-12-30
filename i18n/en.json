@@ -316,6 +316,8 @@
     "langAuto": "Automatic (device language)",
     "langHint": "Changes the app's language only. Emergency numbers follow the country you're in.",
     "passDays": "{n} days",
+    "dayPickLabel": "Days to buy",
+    "dayPickBuy": "Get {n} days for {p}",
     "passUntil": "Live tracking on until {date}",
     "howAllOneGps": "Your alert to your SOS contact by {ch}, with your GPS location.",
     "howAllManyGps": "Your alert to all {n} SOS contacts by {ch}, with your GPS location.",
