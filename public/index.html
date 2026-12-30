@@ -819,14 +819,21 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&l
 function timeStr(d){ try{ return d.toLocaleString(LANG, {hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}); }catch(e){ return d.toLocaleString(); } }
 function primary(){ return state.contacts.find(c=>c.primary) || state.contacts[0] || null; }
 
+// Map links are for paid users only, once the paywall is on. Free users get the no-location line instead.
+// With the paywall off (or before the install record loads) everyone gets the map link, as before.
+function locPaid(){ return !!(ENT && ENT.paid && (ENT.sub || ENT.today || ENT.daysReady)); }
+function sendsLocation(){ return !ENT || !ENT.paywall || locPaid(); }
+function freeNoLoc(){ return LANG==="en" ? "📍 Location unavailable. Please call me." : t("msgNoLocation"); }
 function buildMessage(kind){
   const who = state.myName ? ` (${state.myName})` : "";
   const f = state.fix;
   let loc;
-  if (f){
+  if (f && sendsLocation()){
     const age = Math.round((Date.now()-f.t)/1000);
     const url = `https://maps.google.com/?q=${f.lat.toFixed(6)},${f.lng.toFixed(6)}`;
     loc = t("msgLocation",{url}) + "\n" + t("msgAccuracy",{m:Math.round(f.acc), time:timeStr(new Date(f.t))}) + (age>120 ? t("msgOld",{n:Math.round(age/60)}) : "");
+  } else if (f){
+    loc = freeNoLoc();
   } else {
     loc = t("msgNoLocation");
   }
@@ -1226,7 +1233,7 @@ function insurerMessage(){
   if (pol) L.push(`Policy no.: ${pol}`);
   L.push(...medLines(true));
   L.push(`Country: ${c.n}`);
-  if (f) L.push(`📍 Location: https://maps.google.com/?q=${f.lat.toFixed(6)},${f.lng.toFixed(6)} (±${Math.round(f.acc)} m, ${timeStr(new Date(f.t))})`);
+  if (f) L.push(sendsLocation() ? `📍 Location: https://maps.google.com/?q=${f.lat.toFixed(6)},${f.lng.toFixed(6)} (±${Math.round(f.acc)} m, ${timeStr(new Date(f.t))})` : freeNoLoc());
   if (S.live && trackActive()) L.push(`🔴 Live map: ${state.track.url}`);
   return L.join("\n");
 }
