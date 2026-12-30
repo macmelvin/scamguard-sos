@@ -323,7 +323,7 @@
     "howAllManyGps": "Amaran anda kepada semua {n} kenalan SOS melalui {ch}, dengan lokasi GPS anda.",
     "howOneGps": "Amaran anda kepada {name} melalui {ch}, dengan lokasi GPS anda.",
     "previewHintGps": "Ia berubah mengikut pilihan anda di bawah “{label}” pada skrin SOS. Lokasi GPS anda ditambah secara automatik.",
-    "passReady": "Baki {n} hari peta langsung. Satu hari dikira hanya apabila peta langsung anda berjalan; hari yang tidak digunakan dibawa ke hadapan.",
+    "passReady": "Baki {n} hari peta langsung. Satu hari dikira hanya apabila peta langsung anda berjalan.",
     "passStart": "Bayar hanya untuk hari yang anda guna: satu hari dikira hanya apabila peta langsung anda berjalan.",
     "chLabel": "Hantar amaran melalui",
     "chAlt": "Guna {ch}",

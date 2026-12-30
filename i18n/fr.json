@@ -323,7 +323,7 @@
     "howAllManyGps": "Votre alerte aux {n} contacts SOS par {ch}, avec votre position GPS.",
     "howOneGps": "Votre alerte à {name} par {ch}, avec votre position GPS.",
     "previewHintGps": "Il change selon ce que vous choisissez sous « {label} » sur l'écran SOS. Votre position GPS est ajoutée automatiquement.",
-    "passReady": "{n} jours de carte en direct restants. Un jour n'est compté que lorsque votre carte en direct est active ; les jours non utilisés sont reportés.",
+    "passReady": "{n} jours de carte en direct restants. Un jour n'est compté que lorsque votre carte en direct est active.",
     "passStart": "Ne payez que les jours utilisés : un jour n'est compté que lorsque votre carte en direct est active.",
     "chLabel": "Envoyer les alertes par",
     "chAlt": "Par {ch}",

@@ -323,7 +323,7 @@
     "howAllManyGps": "Your alert to all {n} SOS contacts by {ch}, with your GPS location.",
     "howOneGps": "Your alert to {name} by {ch}, with your GPS location.",
     "previewHintGps": "This changes with what you pick under “{label}” on the SOS screen. Your GPS location is added automatically.",
-    "passReady": "{n} live-map days left. A day is used only when your live map runs; unused days roll over.",
+    "passReady": "{n} live-map days left. A day is used only when your live map runs.",
     "passStart": "Only pay for the days you use: a day is used only when your live map runs.",
     "chLabel": "Send alerts by",
     "chAlt": "{ch} instead",

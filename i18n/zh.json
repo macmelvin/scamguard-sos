@@ -323,7 +323,7 @@
     "howAllManyGps": "通过 {ch} 向全部 {n} 位 SOS 联系人发送求救，附 GPS 位置。",
     "howOneGps": "通过 {ch} 向 {name} 发送求救，附 GPS 位置。",
     "previewHintGps": "它会根据您在 SOS 页面「{label}」中的选择而变化。您的 GPS 位置会自动附上。",
-    "passReady": "实时地图剩余 {n} 天。只有实时地图运行的那天才会扣除；未用完的天数会保留。",
+    "passReady": "实时地图剩余 {n} 天。只有实时地图运行的那天才会扣除。",
     "passStart": "只为使用的天数付费：只有在实时地图运行的那天才会扣除一天。",
     "chLabel": "求救发送方式",
     "chAlt": "改用 {ch}",
