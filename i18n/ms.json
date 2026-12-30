@@ -328,7 +328,7 @@
     "chLabel": "Hantar amaran melalui",
     "chAlt": "Guna {ch}",
     "passSponsored": "Penjejakan langsung disediakan oleh {name}.",
-    "liveLineOff": "Peta langsung kini DITUTUP. Kenalan SOS anda hanya menerima lokasi anda SEKALI.",
+    "liveLineOff": "Peta langsung DIMATIKAN. Kenalan SOS anda hanya mendapat lokasi anda SEKALI dan tidak dapat melihat anda bergerak. Hidupkan peta langsung supaya mereka boleh mengikuti anda secara langsung.",
     "liveLineGet": "Dapatkan PETA LANGSUNG untuk pemantauan berterusan",
     "liveLineReady": "Peta langsung: baki {n} hari",
     "refOffer": "Kongsi ScamGuard dengan {n} rakan dan dapatkan {d} hari peta langsung percuma.",
