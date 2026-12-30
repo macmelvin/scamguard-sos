@@ -343,7 +343,6 @@ details.card .apps{margin-top:12px}
       <div><div style="font-weight:700"><span class="live-dot"></span><span data-i18n="welTitle">Add live tracking for your trip</span></div><div class="hint liveOffPulse welBodyBox" data-i18n="welBody">With a live-tracking pass, your SOS contacts can follow you live on a map that keeps updating which is especially critical if you are in danger.</div></div>
       <div class="row passes" id="welPasses"></div>
       <div class="hint pulse" data-i18n="passStart">Only pay for the days you use: a day is used only when your live map runs.</div>
-      <div class="hint" id="welRefRow" hidden><button type="button" class="linkbtn refAltBtn"></button></div>
       <div class="row" style="margin-top:0"><button class="btn small" id="welOk" data-i18n="upNotNow">Not now</button></div>
     </div>
     <div class="nudge setup" id="setupNudge" hidden>
@@ -1551,7 +1550,7 @@ function renderRef(){
   const r = ENT && ENT.ref, on = !!(r && !PARTNER && !IN_APP);
   const open = on && !r.rewarded;
   $("#refLine").hidden = !on;
-  $("#welRefRow").hidden = $("#lockRefRow").hidden = !open;
+  $("#lockRefRow").hidden = !open;
   if (!on) return;
   $("#refOfferTx").textContent = r.rewarded ? t("refDone",{d:r.days}) : t("refOffer",{n:r.needed, d:r.days});
   $("#refProgTx").textContent = r.rewarded ? "" : t("refProgress",{k:r.friends, n:r.needed});
