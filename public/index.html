@@ -1731,12 +1731,12 @@ function gpsOnly(){ return !!(ENT && ENT.paywall && !(ENT.live && ENT.live.allow
 const ENT_CAN_BUY = ()=> !!(ENT && ENT.paywall && ENT.billing && !IN_APP && ENT.passes && ENT.passes.length);
 function money(e){ if (!ENT || !ENT.paywall) return; track(e); umamiEvent(e); }
 function fmtPrice(p){ try{ return new Intl.NumberFormat(LANG, {style:"currency", currency:p.currency}).format(p.amount / Math.pow(10, new Intl.NumberFormat("en", {style:"currency", currency:p.currency}).resolvedOptions().maximumFractionDigits)); }catch(e){ return ""; } }
-// Pay per day: a slider over the offered lengths (3, 5 or 7 days), the total in the button, then Checkout for that many days.
+// Pay per day: a slider over the offered lengths (1 to 30 days), the total in the button, then Checkout for that many days.
 function dayPicker(p){
   const wrap = document.createElement("div"); wrap.className = "daypick"; wrap.style.gridColumn = "1 / -1";
   wrap.style.cssText += ";display:flex;flex-direction:column;gap:8px";
   const lab = document.createElement("label"); lab.textContent = t("dayPickLabel");
-  const inp = document.createElement("input"); inp.type = "range"; inp.min = String(p.minDays); inp.max = String(p.maxDays); inp.step = String(p.step); inp.value = String(p.minDays + p.step);
+  const inp = document.createElement("input"); inp.type = "range"; inp.min = String(p.minDays); inp.max = String(p.maxDays); inp.step = String(p.step); inp.value = String(Math.min(p.maxDays, Math.max(p.minDays, 3)));
   inp.setAttribute("aria-label", t("dayPickLabel")); lab.htmlFor = "dayPickIn";
   inp.id = "dayPickIn";
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn small dark";

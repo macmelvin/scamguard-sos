@@ -204,8 +204,9 @@ async function trackApi(req: Request, url: URL) {
     const body: any = await readBody(req);
     // Only STARTING a live map is ever gated. Points and ends for a running live map never check it.
     await loadPartners();
-    // Demo mode (?demo=pass): a live map that lasts 10 minutes, for showing the flow. Not gated, not counted.
-    const demo = body.demo === 1;
+    // Demo mode (?demo=pass): a live map that lasts 10 minutes, for showing the flow. Not gated, not counted, and only with the paywall off.
+    // Only honoured while the paywall is off: with it on, a crafted request must not get a free 10-minute live map.
+    const demo = body.demo === 1 && !PAYWALL_ON_ANY;
     const gate = demo ? { allowed: true, paywall: false, country: "", installId: null, paidUntil: null } : await liveTrackGate(req, String(body.p || ""));
     if (!gate.allowed) return json({ error: "Live tracking needs a pass", code: "livetrack_locked" }, 403);
     const id = randomId(16), key = randomId(24);
@@ -456,7 +457,7 @@ async function usageEvent(req: Request) {
 // ---------- Live tracking passes ----------
 // Business rule (owner-confirmed, 12 Oct 2026):
 //  - ScamGuard is free worldwide. Every SOS goes out with the phone's GPS location (a one-off map pin).
-//  - Live tracking (the live map) needs a pass of 3, 5 or 7 days, paid at one day's price, bought on the website
+//  - Live tracking (the live map) needs a pass of 1 to 30 days (the buyer picks), paid at one day's price, bought on the website
 //    through Stripe Checkout. No free live map, no Singapore exception. Roll-over (15 Oct 2026): a day is
 //    used only on a Singapore calendar day when a live map runs; unused days stay for later trips (12 months),
 //    and a restore code moves them to a new phone.
@@ -476,15 +477,15 @@ const TRIAL_POLICY = "v3-gps-free-livetrack-pass";
 const STRIPE_KEY = Bun.env.STRIPE_SECRET_KEY || "";
 const STRIPE_WEBHOOK_SECRET = Bun.env.STRIPE_WEBHOOK_SECRET || "";
 // Pay per day: one Stripe one-time Price for ONE day (STRIPE_DAY_PRICE, e.g. a $1.00 Price in SGD). The buyer picks
-// 3, 5 or 7 days; Checkout quantity = days, so the total is days x the Stripe price. Amount and currency are read
-// from Stripe, never typed twice.
+// 1 to PASS_MAX_DAYS days; Checkout quantity = days, so the total is days x the Stripe price. Amount and currency
+// are read from Stripe, never typed twice.
 const DAY_PRICE = Bun.env.STRIPE_DAY_PRICE || "";
 const DAY_ON = /^price_\w+$/.test(DAY_PRICE);
-const PASS_SALE_DAYS = [3, 5, 7]; // lengths sold now: checkout accepts only these
-const PASS_PAID_DAYS = [3, 5, 7, 14, 30]; // lengths the webhook still credits, so older checkouts still count
-const PASS_MIN_DAYS = 3, PASS_MAX_DAYS = 7, PASS_STEP = 2;
-const isSaleDays = (d: any) => PASS_SALE_DAYS.includes(d);
-const isPaidDays = (d: any) => PASS_PAID_DAYS.includes(d);
+// Any whole number of days from PASS_MIN_DAYS to PASS_MAX_DAYS can be bought (checkout), and the webhook credits
+// the same range. The 30-day cap matches LIVE_MAX_DAYS; older checkouts for 3, 5, 7, 14 or 30 days stay valid.
+const PASS_MIN_DAYS = 1, PASS_MAX_DAYS = 30, PASS_STEP = 1;
+const isSaleDays = (d: any) => Number.isInteger(d) && d >= PASS_MIN_DAYS && d <= PASS_MAX_DAYS;
+const isPaidDays = (d: any) => Number.isInteger(d) && d >= PASS_MIN_DAYS && d <= PASS_MAX_DAYS;
 // The price test (cohort B) is switched off: every install sees the same price. Its counters stay in the database.
 // Yearly plan: one recurring Stripe price (STRIPE_YEARLY_PRICE). When it is set, it is the only thing offered
 // (one-time passes and the price test are switched off); days already held, partner gifts and share rewards still work.
@@ -528,7 +529,7 @@ async function priceInfo(id: string) {
 async function passOffers() {
   if (!(PAYWALL_ENABLED || PAYWALL_OWNER_TEST) || !stripeConfigured()) return [];
   if (YEARLY_ON) { const p = await priceInfo(YEARLY_PRICE); return p ? [{ plan: "yearly", days: 365, amount: p.amount, currency: p.currency, interval: "year" }] : []; }
-  // Pay per day: the app lets the buyer pick 3, 5 or 7 days at this price per day.
+  // Pay per day: the app lets the buyer pick 1 to 30 days at this price per day.
   const p = DAY_ON ? await priceInfo(DAY_PRICE) : null;
   return p ? [{ perDay: true, days: PASS_MIN_DAYS, minDays: PASS_MIN_DAYS, maxDays: PASS_MAX_DAYS, step: PASS_STEP, amount: p.amount, currency: p.currency }] : [];
 }
@@ -787,7 +788,7 @@ async function installApi(req: Request, path: string) {
     }
     // The price is fixed into the Checkout Session here, so a buyer keeps the price they were shown.
     const cohort = cohortOf(row);
-    if (!DAY_ON || !isSaleDays(days)) return json({ error: "Choose 3, 5 or 7 days", code: "bad_pass" }, 400);
+    if (!DAY_ON || !isSaleDays(days)) return json({ error: `Choose ${PASS_MIN_DAYS} to ${PASS_MAX_DAYS} days`, code: "bad_pass" }, 400);
     if (row.platform === "play") return json({ error: "Not available in the Play app", code: "play_app" }, 409);
     if (!allow("checkout", clientIp(req), 10, 3600e3)) return json({ error: "Too many requests" }, 429);
     const origin = PUBLIC_URL || new URL(req.url).origin;
