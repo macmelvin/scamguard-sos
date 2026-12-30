@@ -335,7 +335,7 @@
     "refProgress": "{k} of {n} friends joined.",
     "refDone": "Thanks for sharing! {d} free days of live map were added.",
     "refHow": "A friend counts when they open your link on their own phone and add an SOS contact.",
-    "refAlt": "Or share with {n} friends for {d} free days",
+    "refAlt": "Or share with {n} friends, each on a different connection, for {d} free days",
     "tzTag": "Live map preview",
     "tzHere": "You are here",
     "passToday": "Live map on today. {n} days left after today.",
